@@ -1,0 +1,28 @@
+name: Deploy site
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+concurrency: deploy-site
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test site files
+        run: |
+          test -s site/index.html
+          test -s site/style.css
+          grep -q 'id="search"' site/index.html
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-2
+      - name: Upload to S3
+        run: aws s3 sync site "s3://${{ vars.S3_BUCKET }}" --delete --exclude ".*"
+      - name: Invalidate CDN cache
+        run: aws cloudfront create-invalidation --distribution-id "${{ vars.DISTRIBUTION_ID }}" --paths '/*'

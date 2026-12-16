@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Resource Hub</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Student Resource Hub</h1><p>A static site served from Amazon S3 through CloudFront</p></header>
+<main>
+  <input id="search" type="search" placeholder="Search resources..." aria-label="Search resources">
+  <ul id="list">
+    <li><a href="https://www.fau.edu/registrar/">Registrar</a><span>Records, calendar, transcripts</span></li>
+    <li><a href="https://www.fau.edu/finaid/">Financial Aid</a><span>Aid, scholarships, deadlines</span></li>
+    <li><a href="https://library.fau.edu/">Library</a><span>Research, databases, study space</span></li>
+    <li><a href="https://www.fau.edu/career/">Career Center</a><span>Internships, resumes, jobs</span></li>
+  </ul>
+  <p id="empty" hidden>No matching resources.</p>
+</main>
+<script>
+const items=[...document.querySelectorAll('#list li')];
+document.getElementById('search').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase();
+  items.forEach(li=>li.hidden=!li.textContent.toLowerCase().includes(q));
+  document.getElementById('empty').hidden=items.some(li=>!li.hidden);
+});
+</script>
+</body>
+</html>
